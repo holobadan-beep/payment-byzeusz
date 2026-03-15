@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Payment ZEUSZ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        /* Video Background */
+        #bg-video {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            object-fit: cover;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        /* Photo Slider */
+        .photo-slider {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            padding: 8px 0;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+            z-index: 2;
+        }
+
+        .photo-slider::-webkit-scrollbar {
+            display: none;
+        }
+
+        .photo-slider img {
+            height: 130px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Teks Welcome */
+        .welcome-text {
+            margin: 5px 0 5px 0;
+            text-align: center;
+        }
+
+        .welcome-text p {
+            font-size: 1em;
+            font-weight: 800;
+            font-style: italic;
+            color: #ff3b30;
+            text-align: center;
+            letter-spacing: 0.3px;
+            text-shadow: 0 2px 8px rgba(255,59,48,0.5);
+            line-height: 1.3;
+            background: none;
+            padding: 0 5px;
+        }
+
+        /* Garis Animasi */
+        .animated-line {
+            width: 100%;
+            height: 2.5px;
+            background: linear-gradient(90deg, 
+                #0066cc, #ff3b30, #5856d6, 
+                #0066cc, #ff3b30, #5856d6);
+            background-size: 300% 100%;
+            animation: moveLine 3s linear infinite;
+            border-radius: 10px;
+            margin: 3px 0;
+            box-shadow: 0 0 12px rgba(0,102,204,0.5);
+        }
+
+        @keyframes moveLine {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Menu Bawah - 4 MENU */
+        .bottom-menu {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 10px;
+            z-index: 10;
+        }
+
+        .menu-item {
+            flex: 1;
+            max-width: 110px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 5px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Panel Detail - TRANSPARAN */
+        .detail-panel {
+            position: fixed;
+            bottom: 85px;
+            left: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 28px;
+            padding: 16px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            visibility: hidden;
+            z-index: 9;
+            transform-origin: bottom center;
+            transition: all 0.3s ease;
+        }
+
+        .detail-panel.active {
+            opacity: 1 !important;
+            visibility: visible !important;
+            animation: notifMasuk 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes notifMasuk {
+            0% {
+                transform: translateY(25px) scale(0.95);
+            }
+            60% {
+                transform: translateY(-2px) scale(1.01);
+            }
+            100% {
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Menu Detail */
+        .detail-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Miring ke kanan */
+        .detail-item:nth-child(1) { transform: translateX(25px) rotate(1deg); margin-bottom: 3px; z-index: 1; }
+        .detail-item:nth-child(2) { transform: translateX(12px) rotate(0.5deg); margin-bottom: 3px; z-index: 2; }
+        .detail-item:nth-child(3) { transform: translateX(0px) rotate(0deg); z-index: 3; }
+
+        .detail-item:active {
+            transform: scale(0.98) translateX(5px);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .detail-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 1.6em;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            background: rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .detail-info {
+            flex: 1;
+        }
+
+        .detail-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 2px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .detail-value {
+            font-size: 0.9em;
+            color: rgba(255,255,255,0.9);
+            word-break: break-word;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Expanded Content */
+        .expanded-content {
+            margin-top: 12px;
+            padding: 12px;
+            background: transparent;
+            text-align: center;
+            animation: expandMuncul 0.3s ease;
+        }
+
+        .expanded-content .nope-text {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: white;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .expanded-content img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .tools-button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 15px;
+            margin: 5px 0;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tools-button:active {
+            background: rgba(255,255,255,0.3);
+            transform: scale(0.98);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes expandMuncul {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <video autoplay muted loop id="bg-video" playsinline>
+        <source src="https://files.catbox.moe/qt64pa.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <!-- Photo Slider -->
+        <div class="photo-slider">
+            <img src="https://files.catbox.moe/qoov7j.jpg" alt="Slide 1">
+            <img src="https://files.catbox.moe/dqlvui.jpg" alt="Slide 2">
+            <img src="https://files.catbox.moe/uhqa91.jpg" alt="Slide 3">
+            <img src="https://files.catbox.moe/7ojn4y.jpg" alt="Slide 4">
+        </div>
+
+        <!-- Garis Animasi -->
+        <div class="animated-line"></div>
+
+        <!-- Teks Welcome -->
+        <div class="welcome-text">
+            <p>"welcome to payment zeus, silahkan pilih payment sesuai ke inginan lu"</p>
+        </div>
+
+        <!-- Garis Animasi -->
+        <div class="animated-line"></div>
+
+        <!-- Menu Bawah - 4 MENU -->
+        <div class="bottom-menu">
+            <div class="menu-item" onclick="togglePanel('payment')">PAYMENT</div>
+            <div class="menu-item" onclick="togglePanel('channel')">CHANNEL</div>
+            <div class="menu-item" onclick="togglePanel('search')">SEARCH</div>
+            <div class="menu-item" onclick="togglePanel('tools')">TOOLS</div>
+        </div>
+
+        <!-- Panel PAYMENT -->
+        <div id="payment-panel" class="detail-panel">
+            <div class="detail-menu">
+                <div class="detail-item" onclick="showPaymentExpanded('qris')">
+                    <div class="detail-icon">Q</div>
+                    <div class="detail-info">
+                        <div class="detail-title">QRIS</div>
+                        <div class="detail-value">Klik untuk lihat QRIS</div>
+                    </div>
+                </div>
+                <div class="detail-item" onclick="showPaymentExpanded('gopay')">
+                    <div class="detail-icon">G</div>
+                    <div class="detail-info">
+                        <div class="detail-title">GOPAY</div>
+                        <div class="detail-value">085775217607</div>
+                    </div>
+                </div>
+                <div class="detail-item" onclick="showPaymentExpanded('dana')">
+                    <div class="detail-icon">D</div>
+                    <div class="detail-info">
+                        <div class="detail-title">DANA</div>
+                        <div class="detail-value">083185781632</div>
+                    </div>
+                </div>
+            </div>
+            <div id="payment-expanded" class="expanded-content hidden"></div>
+        </div>
+
+        <!-- Panel CHANNEL -->
+        <div id="channel-panel" class="detail-panel">
+            <div class="detail-menu">
+                <div class="detail-item" onclick="window.open('https://t.me/alltestizeusz2', '_blank')">
+                    <div class="detail-icon">📢</div>
+                    <div class="detail-info">
+                        <div class="detail-title">CHANNEL</div>
+                        <div class="detail-value">@alltestizeusz2</div>
+                    </div>
+                </div>
+                <div class="detail-item" onclick="window.open('https://t.me/zeuszjir', '_blank')">
+                    <div class="detail-icon">👤</div>
+                    <div class="detail-info">
+                        <div class="detail-title">CONTACT OWN</div>
+                        <div class="detail-value">@zeuszjir</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel SEARCH - Spotify -->
+        <div id="search-panel" class="detail-panel">
+            <div class="detail-menu">
+                <div class="detail-item" onclick="window.open('https://open.spotify.com/search', '_blank')">
+                    <div class="detail-icon">🎵</div>
+                    <div class="detail-info">
+                        <div class="detail-title">SPOTIFY SEARCH</div>
+                        <div class="detail-value">Cari musik di Spotify</div>
+                    </div>
+                </div>
+                <div class="detail-item" onclick="window.open('https://open.spotify.com/', '_blank')">
+                    <div class="detail-icon">🎧</div>
+                    <div class="detail-info">
+                        <div class="detail-title">OPEN SPOTIFY</div>
+                        <div class="detail-value">Buka Spotify Web</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel TOOLS -->
+        <div id="tools-panel" class="detail-panel">
+            <div class="detail-menu">
+                <div class="detail-item" onclick="showToolsExpanded('iqc')">
+                    <div class="detail-icon">📱</div>
+                    <div class="detail-info">
+                        <div class="detail-title">IQC iPhone</div>
+                        <div class="detail-value">Cek IMEI/ICloud</div>
+                    </div>
+                </div>
+                <div class="detail-item" onclick="showToolsExpanded('ig')">
+                    <div class="detail-icon">📸</div>
+                    <div class="detail-info">
+                        <div class="detail-title">IG Downloader</div>
+                        <div class="detail-value">Download video IG</div>
+                    </div>
+                </div>
+                <div class="detail-item" onclick="showToolsExpanded('tiktok')">
+                    <div class="detail-icon">🎵</div>
+                    <div class="detail-info">
+                        <div class="detail-title">TikTok Downloader</div>
+                        <div class="detail-value">Download video TikTok</div>
+                    </div>
+                </div>
+            </div>
+            <div id="tools-expanded" class="expanded-content hidden">
+                <div class="tools-button" id="tools-action-btn" onclick="executeToolsAction()">▶️ PROSES</div>
+                <div id="tools-status" style="color:white; margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPanel = null;
+        let currentToolsType = null;
+
+        // Fungsi toggle panel - UDAH DIBENERIN
+        window.togglePanel = function(panelType) {
+            console.log('Klik menu:', panelType); // Buat testing
+            
+            // Sembunyikan semua panel dulu
+            const panels = {
+                'payment': document.getElementById('payment-panel'),
+                'channel': document.getElementById('channel-panel'),
+                'search': document.getElementById('search-panel'),
+                'tools': document.getElementById('tools-panel')
+            };
+            
+            // Sembunyikan semua expanded
+            document.getElementById('payment-expanded').classList.add('hidden');
+            document.getElementById('tools-expanded').classList.add('hidden');
+            
+            if (currentPanel === panelType) {
+                // Kalo panel yang sama di klik, tutup
+                panels[panelType].classList.remove('active');
+                currentPanel = null;
+            } else {
+                // Matikan semua panel
+                Object.values(panels).forEach(p => {
+                    if (p) p.classList.remove('active');
+                });
+                
+                // Aktifkan panel yang dipilih
+                if (panels[panelType]) {
+                    panels[panelType].classList.add('active');
+                    currentPanel = panelType;
+                }
+            }
+        };
+
+        // Fungsi untuk payment expanded
+        window.showPaymentExpanded = function(type) {
+            const expandedDiv = document.getElementById('payment-expanded');
+            let content = '';
+            
+            switch(type) {
+                case 'dana':
+                    content = '<div class="nope-text">DANA<br>083185781632</div>';
+                    break;
+                case 'gopay':
+                    content = '<div class="nope-text">GOPAY<br>085775217607</div>';
+                    break;
+                case 'qris':
+                    content = `
+                        <img src="https://files.catbox.moe/z314e1.jpg" alt="QRIS">
+                        <p style="margin-top:8px; color:white;">Scan QRIS</p>
+                    `;
+                    break;
+            }
+            
+            expandedDiv.innerHTML = content;
+            expandedDiv.classList.remove('hidden');
+        };
+
+        // Fungsi untuk tools expanded
+        window.showToolsExpanded = function(type) {
+            const expandedDiv = document.getElementById('tools-expanded');
+            const actionBtn = document.getElementById('tools-action-btn');
+            const statusDiv = document.getElementById('tools-status');
+            
+            currentToolsType = type;
+            
+            let btnText = '';
+            switch(type) {
+                case 'iqc':
+                    btnText = '🔍 CEK IMEI IPHONE';
+                    statusDiv.innerHTML = 'Klik untuk cek IMEI iPhone';
+                    break;
+                case 'ig':
+                    btnText = '📥 DOWNLOAD VIDEO IG';
+                    statusDiv.innerHTML = 'Download video Instagram tanpa watermark';
+                    break;
+                case 'tiktok':
+                    btnText = '📥 DOWNLOAD VIDEO TIKTOK';
+                    statusDiv.innerHTML = 'Download video TikTok tanpa watermark';
+                    break;
+            }
+            
+            actionBtn.innerHTML = btnText;
+            expandedDiv.classList.remove('hidden');
+        };
+
+        // Fungsi untuk execute tools
+        window.executeToolsAction = function() {
+            const statusDiv = document.getElementById('tools-status');
+            
+            switch(currentToolsType) {
+                case 'iqc':
+                    window.open('https://sickw.com', '_blank');
+                    statusDiv.innerHTML = '✅ Redirect ke site cek IMEI...';
+                    break;
+                case 'ig':
+                    window.open('https://ssinstagram.com', '_blank');
+                    statusDiv.innerHTML = '✅ Buka ssinstagram.com';
+                    break;
+                case 'tiktok':
+                    window.open('https://snaptik.app', '_blank');
+                    statusDiv.innerHTML = '✅ Buka snaptik.app';
+                    break;
+            }
+        };
+
+        // Tutup panel saat klik di luar (tapi jangan ganggu klik di dalam panel)
+        document.addEventListener('click', function(event) {
+            const isMenuClick = event.target.classList.contains('menu-item');
+            const isInsidePanel = event.target.closest('.detail-panel');
+            
+            // Kalo klik di luar menu DAN di luar panel, tutup semua panel
+            if (!isMenuClick && !isInsidePanel) {
+                document.querySelectorAll('.detail-panel').forEach(p => {
+                    p.classList.remove('active');
+                });
+                currentPanel = null;
+            }
+        });
+
+        // Cegah event propagation dari panel ke document
+        document.querySelectorAll('.detail-panel').forEach(panel => {
+            panel.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        // Cegah double tap zoom
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
